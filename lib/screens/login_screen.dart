@@ -39,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
           } finally {
             if (mounted) setState(() => busy = false);
           }
-        });
+        }, errorTitle: 'Sign in failed');
       });
     }
   }
@@ -177,14 +177,18 @@ class _LoginScreenState extends State<LoginScreen> {
               label: busy ? 'Signing in…' : 'Enter ops',
               onPressed: busy
                   ? null
-                  : () => guard(context, () async {
-                        setState(() => busy = true);
-                        try {
-                          await AppScope.of(context).login(email.text, password.text);
-                        } finally {
-                          if (mounted) setState(() => busy = false);
-                        }
-                      }),
+                  : () => guard(
+                        context,
+                        () async {
+                          setState(() => busy = true);
+                          try {
+                            await AppScope.of(context).login(email.text, password.text);
+                          } finally {
+                            if (mounted) setState(() => busy = false);
+                          }
+                        },
+                        errorTitle: 'Sign in failed',
+                      ),
             ),
             const SizedBox(height: 4),
             TextButton(onPressed: () => _forgot(context), child: const Text('Forgot password')),

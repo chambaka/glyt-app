@@ -14,22 +14,43 @@ String pretty(dynamic value) {
   return DateFormat('dd MMM yyyy, HH:mm').format(parsed.toLocal());
 }
 
-Future<void> guard(BuildContext context, Future<void> Function() action) async {
+Future<void> guard(
+  BuildContext context,
+  Future<void> Function() action, {
+  String errorTitle = 'Something went wrong',
+}) async {
   try {
     await action();
   } on ApiException catch (error) {
     if (context.mounted) {
-      showMessage(context, error.message);
+      await showErrorDialog(context, error.message, title: errorTitle);
     }
   } catch (_) {
     if (context.mounted) {
-      showMessage(context, 'Could not reach the GoLyt server.');
+      await showErrorDialog(context, 'Could not reach the GoLyt server.', title: errorTitle);
     }
   }
 }
 
 void showMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+Future<void> showErrorDialog(
+  BuildContext context,
+  String message, {
+  String title = 'Something went wrong',
+}) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+      ],
+    ),
+  );
 }
 
 String bagTravelWindowText(Map<String, dynamic>? row) {
