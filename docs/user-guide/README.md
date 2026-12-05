@@ -1,6 +1,8 @@
 # GoLyt Officer App User Guide
 
-Combined KIA + ZNZ field guide for the Flutter officer app.
+Combined KIA + ZNZ field guide for the Flutter officer app (BRD V3).
+
+Covers desk walk-in quotes, intake top-up for extra bags / overweight ($4/kg excess), Finance shipment handoff, ZNZ receive/storage, and DRIVER assign with geofenced hotel POD.
 
 ## Deliverables
 

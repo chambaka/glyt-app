@@ -398,7 +398,7 @@
       <div class="info-card">
         <h3>You do not</h3>
         <ul>
-          <li>Upload LPO / AWB / invoice / proof</li>
+          <li>Upload Invoice / AWB / payment proof / airline payment receipt</li>
           <li>Mark Payment Completed (Finance)</li>
           <li>ZNZ receive or hotel delivery</li>
           <li>Use the ops console for custody</li>
@@ -515,7 +515,7 @@
       <li><strong>Receive:</strong> confirm weight, condition, personal-effects acknowledgement;
         capture photos <code>KIA_FULL</code> and <code>KIA_TAG</code> → status <code>RECEIVED_KIA</code>.</li>
       <li><strong>Seal:</strong> enter seal number; photo <code>KIA_SEAL</code>; accept overweight prompt if &gt;20 kg
-        when amendment already approved → <code>SEALED</code>.</li>
+        when top-up is paid or amendment already approved → <code>SEALED</code>.</li>
       <li>Share tracking URL with the passenger.</li>
       <li>Raise exceptions immediately for damage / mismatch.</li>
     </ol>
@@ -527,15 +527,16 @@
 
   <section class="page">
     <div class="kicker">KIA</div>
-    <h2>G5. Bag count / overweight holds</h2>
+    <h2>G5. Bag count / overweight top-up</h2>
     <div class="callout warn">
-      Extra bags beyond the paid quote, or weight &gt;20 kg without prior amendment, set an intake hold.
-      Escalate to Admin → Bookings → <strong>Approve intake amendment</strong>, then resume receive/seal. Do not bypass.
+      Extra bags beyond the paid quote, or weight &gt;20 kg, create an <strong>intake top-up quotation</strong>
+      (extra bag at the channel rate and/or excess at USD 4/kg above 20 kg). The traveller (or partner) pays the top-up via desk PSP,
+      or Admin waives with <strong>Approve intake amendment</strong> on Bookings. Do not bypass the hold.
     </div>
     <ol>
-      <li>Stop intake when the app holds for count or overweight.</li>
-      <li>Explain to the traveller that Admin must approve the amended quote.</li>
-      <li>After approval, resume receive/seal on the same bags — do not invent a parallel unpaid booking.</li>
+      <li>Stop intake when the app holds for count or overweight and shows the top-up amount.</li>
+      <li>Explain the top-up to the traveller; collect Card / mobile money for the top-up, or wait for Admin waiver.</li>
+      <li>After payment succeeds or Admin approves the amendment, resume receive/seal on the same bags — do not invent a parallel unpaid booking.</li>
       <li>Log / exception if damage or tag mismatch is found during hold.</li>
     </ol>
   </section>
@@ -594,7 +595,7 @@
       </div>
     </div>
     <p class="footer-note">
-      GoLyt KIA Officer Guide · KIA · BRD v2 ·
+      GoLyt KIA Officer Guide · KIA · BRD V3 ·
       Source: docs/role-guides/golyt-kia-officer-guide.html
     </p>
   </section>
@@ -609,7 +610,7 @@
           <li>Receive bags from the airline</li>
           <li>Verify seal / condition photos</li>
           <li>Assign storage slots</li>
-          <li>Mark en route to hotel</li>
+          <li>Assign DRIVER / start transit (geofence)</li>
           <li>Complete hotel POD delivery</li>
           <li>Raise exceptions</li>
         </ul>
@@ -690,44 +691,45 @@
 
   <section class="part-divider">
     <div class="letter">07</div>
-    <h2>Hotel delivery and POD</h2>
+    <h2>Hotel delivery, DRIVER, and POD</h2>
     <p>Transit, then complete POD fields before Delivered at Hotel.</p>
   </section>
 
   <section class="page">
     <div class="kicker">ZNZ</div>
-    <h2>H4. Hotel delivery and POD</h2>
+    <h2>H4. Hotel delivery, DRIVER assign, and POD</h2>
     <div class="flow">
-      <div class="step"><span class="who">1</span><b>Received</b>Seal checked</div>
-      <div class="step"><span class="who">2</span><b>Transit</b>En route</div>
-      <div class="step"><span class="who">3</span><b>POD</b>Name · date · auth · photo</div>
-      <div class="step"><span class="who">4</span><b>Delivered</b>Hotel complete</div>
+      <div class="step"><span class="who">1</span><b>Assign</b>DRIVER</div>
+      <div class="step"><span class="who">2</span><b>Transit</b>Start (geofence)</div>
+      <div class="step"><span class="who">3</span><b>POD</b>Name · date · photo</div>
+      <div class="step"><span class="who">4</span><b>Delivered</b>Hotel geofence</div>
     </div>
     <div class="screen-desc">
       <strong>Hotel delivery screen:</strong>
       <ol style="margin-bottom:0">
         <li>Confirm booking hotel name on the bag / booking screen. If blank, stop — ask KIA / Admin to update.</li>
-        <li>Mark bag <strong>en route</strong> → public event “In Transit to Hotel” / status <code>IN_TRANSIT_HOTEL</code>.</li>
-        <li>At the hotel, capture POD fields:
+        <li>ZNZ officer or Admin: <strong>Assign driver</strong> (seeded local: <code>driver@golyt.co.tz</code>, role <code>DRIVER</code>).</li>
+        <li>Driver signs in, opens assigned delivery, <strong>Start transit</strong> inside the ZNZ geofence → <code>IN_TRANSIT_HOTEL</code>.</li>
+        <li>At the hotel (inside the booked hotel geofence), capture POD fields:
           <ul>
             <li>Hotel staff <strong>full name</strong></li>
             <li>Handover <strong>date</strong> (<code>YYYY-MM-DD</code>)</li>
             <li><strong>Authority verified</strong> checkbox</li>
-            <li>Photo stage <code>HOTEL_DELIVERY</code></li>
+            <li>Delivery photo</li>
           </ul>
         </li>
-        <li>Only then mark <strong>Delivered at Hotel</strong> → <code>DELIVERED_HOTEL</code>.</li>
+        <li>Complete delivery → <code>DELIVERED_HOTEL</code>. GPS must validate against the hotel center configured for that booking.</li>
       </ol>
     </div>
     <div class="callout err">
-      Failed delivery must <strong>not</strong> mark the bag delivered (UAT-12). Leave in transit or raise an exception;
-      retry POD with complete fields.
+      Failed delivery (<strong>Fail</strong> with reason) must <strong>not</strong> mark the bag delivered (UAT-12).
+      It opens <code>FAILED_HOTEL_DELIVERY</code>; retry after resolving the issue. Admin may override geofence with a non-blank reason when needed.
     </div>
     <div class="info-card">
       <h3>Hotel delivery list</h3>
       <p class="muted" style="margin:0">
-        Use <strong>Hotel delivery</strong> in the menu to see bags in ZNZ custody or already in transit —
-        work the queue by hotel / flight as needed.
+        Use <strong>Hotel delivery</strong> in the menu to assign drivers and see bags in ZNZ custody or already in transit.
+        See also backend <code>docs/driver-custody.md</code> for geofence radii and API details.
       </p>
     </div>
   </section>
@@ -782,7 +784,7 @@
       </div>
     </div>
     <p class="footer-note">
-      GoLyt ZNZ Officer Guide · ZNZ · BRD v2 ·
+      GoLyt ZNZ Officer Guide · ZNZ · BRD V3 ·
       Source: docs/role-guides/golyt-znz-officer-guide.html
     </p>
   </section>
