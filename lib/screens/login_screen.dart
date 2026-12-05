@@ -122,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 10),
         Text(
-          'Receive, seal, manifest, store, and collect — with GoLyt custody clarity.',
+          'Receive, seal, transfer, and hotel delivery — with GoLyt custody clarity.',
           textAlign: compact ? TextAlign.center : TextAlign.start,
           style: GoogleFonts.manrope(
             color: GoLyt.white.withValues(alpha: 0.78),

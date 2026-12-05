@@ -478,7 +478,7 @@ class ReportsScreen extends StatelessWidget {
       'storage': 'Storage',
       'exceptions': 'Exceptions',
       'daily': 'Daily operations',
-      'collections': 'Collections',
+      'collections': 'Collections (legacy)',
     };
     return Scaffold(
       appBar: AppBar(title: const Text('Reports')),

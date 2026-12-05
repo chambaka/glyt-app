@@ -84,7 +84,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   MetricCard(label: 'Ready for airline', value: '${board['readyForAirline']}'),
                   MetricCard(label: 'In airline custody', value: '${board['inAirlineCustody']}'),
                   MetricCard(label: 'Zanzibar storage', value: '${board['zanzibarStorage']}'),
-                  MetricCard(label: 'Ready for collection', value: '${board['readyForCollection']}'),
+                  MetricCard(label: 'Ready for hotel delivery', value: '${board['readyForCollection']}'),
                   MetricCard(label: 'Open exceptions', value: '${board['openExceptions']}', alert: (board['openExceptions'] as num) > 0),
                 ],
               ),

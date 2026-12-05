@@ -243,7 +243,7 @@ class _BagScreenState extends State<BagScreen> {
         if (allows('store')) _StoreForm(onDone: _load, bagId: widget.id),
         if (allows('ready')) ...[
           GoActionButton(
-            label: 'Mark ready for collection',
+            label: 'Mark ready for hotel delivery',
             onPressed: () => guard(context, () async { await AppScope.of(context).api.post('/api/v1/bags/${widget.id}/ready'); await _load(); }),
           ),
           const SizedBox(height: 10),
@@ -834,11 +834,11 @@ class _ReleaseFormState extends State<_ReleaseForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SectionTitle('Customer collection'),
+            const SectionTitle('Customer collection (exception / legacy)'),
             LabeledField(label: 'Collected by', controller: collectedBy),
             LabeledField(label: 'Notes', controller: notes, required: false),
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: verified, onChanged: (value) => setState(() => verified = value ?? false), title: const Text('ID verified')),
-            CheckboxListTile(contentPadding: EdgeInsets.zero, value: confirmed, onChanged: (value) => setState(() => confirmed = value ?? false), title: const Text('Bag collected by the correct customer or authorised person')),
+            CheckboxListTile(contentPadding: EdgeInsets.zero, value: confirmed, onChanged: (value) => setState(() => confirmed = value ?? false), title: const Text('Exception path: bag collected by customer (normal end state is hotel delivery)')),
             FilledButton(
               onPressed: () => guard(context, () async {
                 await AppScope.of(context).api.post('/api/v1/bags/${widget.bagId}/release', {
