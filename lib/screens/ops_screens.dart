@@ -206,6 +206,25 @@ class _HotelDeliveryScreenState extends State<HotelDeliveryScreen> {
   final _searchDebounce = Debouncer();
   List<Map<String, dynamic>> bags = [];
 
+  Future<void> _assign(Map<String, dynamic> bag) async {
+    final api = AppScope.of(context).api;
+    final drivers = asList(await api.get('/api/v1/deliveries/drivers'));
+    if (!mounted) return;
+    if (drivers.isEmpty) throw ApiException('No active drivers are available.', 400);
+    final id = await showDialog<int>(context: context, builder: (ctx) => SimpleDialog(
+      title: Text('Assign ${bag['code']} to'),
+      children: [
+        for (final driver in drivers) SimpleDialogOption(
+          onPressed: () => Navigator.pop(ctx, driver['id'] as int),
+          child: Text('${driver['fullName']}'),
+        ),
+      ],
+    ));
+    if (id == null) return;
+    await api.post('/api/v1/deliveries/assign', {'bagId': bag['id'], 'driverUserId': id});
+    if (mounted) showMessage(context, 'Driver assigned to ${bag['code']}.');
+  }
+
   @override
   void dispose() {
     _searchDebounce.dispose();
@@ -247,11 +266,15 @@ class _HotelDeliveryScreenState extends State<HotelDeliveryScreen> {
             }),
           ),
           const SizedBox(height: 12),
-          const Text('Open a bag to mark en route or delivered at the hotel.'),
+          const Text('Choose a driver for hotel delivery, or open a bag to see its custody history.'),
           const SizedBox(height: 8),
           ...bags.map((bag) => ListTile(
             title: Text('${bag['code']} · ${bag['customerName']}'),
             subtitle: Text('${bag['phone'] ?? '—'} · ${bag['statusLabel']}'),
+            trailing: bag['status'] == 'IN_TRANSIT_HOTEL' ? null : IconButton(
+              tooltip: 'Assign driver', icon: const Icon(Icons.person_add_alt),
+              onPressed: () => guard(context, () => _assign(bag)),
+            ),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BagScreen(id: (bag['id'] as num).toInt()))),
           )),
         ],

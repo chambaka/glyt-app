@@ -28,6 +28,7 @@ class Session extends ChangeNotifier {
 
   String get role => user?['role']?.toString() ?? '';
   String get name => user?['fullName']?.toString() ?? '';
+  bool get isDriver => role == 'DRIVER';
   bool get isKia => role == 'KIA_OFFICER';
   bool get isZnz => role == 'ZNZ_OFFICER';
   bool get canWrite => signedIn;

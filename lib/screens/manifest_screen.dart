@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 
 import '../api.dart';
+import '../custody_location.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -313,6 +314,7 @@ class _ManifestDetailScreenState extends State<ManifestDetailScreen> {
             const SizedBox(height: 8),
             FilledButton(onPressed: () => guard(context, () async {
               await AppScope.of(context).api.post('/api/v1/manifests/${widget.id}/confirm-departure', {
+                ...await custodyLocation(),
                 'notes': 'Flight departure confirmed',
               });
               await _load();

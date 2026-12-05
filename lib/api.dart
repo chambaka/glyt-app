@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart' show XFile;
 
 class ApiException implements Exception {
   ApiException(this.message, this.status);
@@ -51,12 +52,16 @@ class Api {
     return _decode(response);
   }
 
-  Future<void> upload(String path, String filePath) async {
+  Future<void> upload(String path, XFile file) async {
     final request = http.MultipartRequest('POST', _uri(path));
     if (token != null) {
       request.headers['Authorization'] = 'Bearer $token';
     }
-    request.files.add(await http.MultipartFile.fromPath('file', filePath));
+    final ext = file.name.split('.').last.toLowerCase();
+    final mime = file.mimeType ?? {'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'png': 'image/png', 'webp': 'image/webp'}[ext];
+    if (mime == null) throw ApiException('Choose a JPEG, PNG or WebP photo.', 400);
+    request.files.add(http.MultipartFile.fromBytes('file', await file.readAsBytes(), filename: file.name,
+        contentType: http.MediaType.parse(mime)));
     final streamed = await request.send();
     final response = await http.Response.fromStream(streamed);
     _decode(response);

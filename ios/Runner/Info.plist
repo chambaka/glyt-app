@@ -8,6 +8,8 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>GoLyt</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>GoLyt records your location when you confirm a baggage custody action.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>GoLyt uses the camera to scan bag QR codes and photograph luggage and seals.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

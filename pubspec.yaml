@@ -45,6 +45,7 @@ dependencies:
   printing: ^5.14.2
   pdf: ^3.11.3
   google_fonts: ^6.3.2
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:

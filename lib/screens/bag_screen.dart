@@ -8,6 +8,7 @@ import 'package:printing/printing.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
+import '../custody_location.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -45,7 +46,7 @@ class _BagScreenState extends State<BagScreen> {
   Future<void> _photo(String stage) async {
     final shot = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 72);
     if (shot == null || !mounted) return;
-    await AppScope.of(context).api.upload('/api/v1/bags/${widget.id}/photos?stage=$stage', shot.path);
+    await AppScope.of(context).api.upload('/api/v1/bags/${widget.id}/photos?stage=$stage', shot);
     await _load();
   }
 
@@ -232,13 +233,13 @@ class _BagScreenState extends State<BagScreen> {
           GoActionButton(
             label: 'En route to hotel',
             onPressed: () => guard(context, () async {
-              await AppScope.of(context).api.post('/api/v1/bags/${widget.id}/transit-hotel');
+              await AppScope.of(context).api.post('/api/v1/bags/${widget.id}/transit-hotel', await custodyLocation());
               await _load();
             }),
           ),
           const SizedBox(height: 10),
         ],
-        if (allows('deliverHotel')) _DeliverHotelForm(bagId: widget.id, onPhoto: _photo, onDone: _load),
+        if (allows('deliverHotel')) DeliverHotelForm(bagId: widget.id, onPhoto: _photo, onDone: _load),
         if (allows('store')) _StoreForm(onDone: _load, bagId: widget.id),
         if (allows('ready')) ...[
           GoActionButton(
@@ -539,6 +540,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
           FilledButton(
             onPressed: () => guard(context, () async {
               await AppScope.of(context).api.post('/api/v1/bags/${widget.bag['id']}/receive', {
+                ...await custodyLocation(),
                 'weightKg': double.tryParse(weight.text) ?? 0,
                 'condition': condition,
                 'prohibitedConfirmed': confirmed,
@@ -658,6 +660,7 @@ class _ZnzFormState extends State<_ZnzForm> {
           FilledButton(
             onPressed: () => guard(context, () async {
               await AppScope.of(context).api.post('/api/v1/bags/${widget.bag['id']}/receive-znz', {
+                ...await custodyLocation(),
                 'sealObserved': observed.text,
                 'sealIntact': intact,
                 'sealDamaged': damaged,
@@ -728,17 +731,18 @@ class _StoreFormState extends State<_StoreForm> {
   }
 }
 
-class _DeliverHotelForm extends StatefulWidget {
-  const _DeliverHotelForm({required this.bagId, required this.onPhoto, required this.onDone});
+class DeliverHotelForm extends StatefulWidget {
+  const DeliverHotelForm({super.key, this.endpoint, required this.bagId, required this.onPhoto, required this.onDone});
   final int bagId;
+  final String? endpoint;
   final Future<void> Function(String stage) onPhoto;
   final Future<void> Function() onDone;
 
   @override
-  State<_DeliverHotelForm> createState() => _DeliverHotelFormState();
+  State<DeliverHotelForm> createState() => DeliverHotelFormState();
 }
 
-class _DeliverHotelFormState extends State<_DeliverHotelForm> {
+class DeliverHotelFormState extends State<DeliverHotelForm> {
   final staffName = TextEditingController();
   final handoverDate = TextEditingController(
     text: DateTime.now().toIso8601String().substring(0, 10),
@@ -780,8 +784,10 @@ class _DeliverHotelFormState extends State<_DeliverHotelForm> {
                 if (!authorityVerified) {
                   throw ApiException('Confirm the recipient is authorised.', 400);
                 }
+                final api = AppScope.of(context).api;
                 await widget.onPhoto('HOTEL_DELIVERY');
-                await AppScope.of(context).api.post('/api/v1/bags/${widget.bagId}/deliver-hotel', {
+                await api.post(widget.endpoint ?? '/api/v1/bags/${widget.bagId}/deliver-hotel', {
+                  ...await custodyLocation(),
                   'hotelStaffFullName': staffName.text.trim(),
                   'handoverDate': handoverDate.text.trim(),
                   'authorityVerified': authorityVerified,

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'screens/bags_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/driver_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/menu_screen.dart';
 import 'screens/scan_screen.dart';
@@ -43,6 +44,7 @@ class Gate extends StatelessWidget {
     final session = AppScope.of(context);
     if (!session.signedIn) return const LoginScreen();
     if (session.mustChangePassword) return const ChangePasswordScreen();
+    if (session.isDriver) return Listener(onPointerDown: (_) => session.touch(), child: const DriverScreen());
     return const Shell();
   }
 }

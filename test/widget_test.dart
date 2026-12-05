@@ -4,9 +4,9 @@ import 'package:golyt/theme.dart';
 
 void main() {
   test('GoLyt brand colours match the logo', () {
-    expect(GoLyt.navy, const Color(0xFF071C37));
-    expect(GoLyt.blue, const Color(0xFF638DB5));
-    expect(GoLyt.background, const Color(0xFFF7FAFC));
+    expect(GoLyt.navy, const Color(0xFF002050));
+    expect(GoLyt.cyan, const Color(0xFF00A8E8));
+    expect(GoLyt.background, const Color(0xFFF5FAFC));
     expect(GoLyt.white, const Color(0xFFFFFFFF));
   });
 }
