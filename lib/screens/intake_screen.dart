@@ -6,6 +6,7 @@ import '../session.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'bag_screen.dart';
+import 'label_scan_screen.dart';
 
 /// Registers a bag onto an existing booking. Bookings must be created explicitly first.
 class IntakeScreen extends StatefulWidget {
@@ -24,6 +25,7 @@ class _IntakeScreenState extends State<IntakeScreen> {
     'originalAirlineTag': TextEditingController(),
   };
   String bagType = 'SUITCASE';
+  String? labelCode;
   bool busy = false;
   Map<String, dynamic>? booking;
   String? bookingError;
@@ -53,16 +55,30 @@ class _IntakeScreenState extends State<IntakeScreen> {
     }
   }
 
+  Future<void> _scanLabel() async {
+    final code = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const LabelScanScreen()),
+    );
+    if (!mounted || code == null || code.isEmpty) return;
+    setState(() => labelCode = code);
+  }
+
   Future<void> _save() async {
     final current = booking;
     if (current == null) return;
     if (current['status']?.toString() != 'OPEN') {
       throw ApiException('Bags can only be added to OPEN bookings.', 400);
     }
+    final sticker = labelCode?.trim();
+    if (sticker == null || sticker.isEmpty) {
+      throw ApiException('Scan a pre-printed bag label before registering.', 400);
+    }
     setState(() => busy = true);
     try {
       final created = asMap(await AppScope.of(context).api.post('/api/v1/bags', {
         'bookingId': widget.bookingId,
+        'labelCode': sticker,
         'bag': {
           'bagType': bagType,
           'color': _value('color'),
@@ -81,6 +97,7 @@ class _IntakeScreenState extends State<IntakeScreen> {
   @override
   Widget build(BuildContext context) {
     final item = booking;
+    final open = item?['status']?.toString() == 'OPEN';
     return Scaffold(
       appBar: AppBar(title: const Text('Add bag')),
       body: item == null
@@ -102,6 +119,29 @@ class _IntakeScreenState extends State<IntakeScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
+                const SectionTitle('Bag label'),
+                const Text('Scan the pre-printed sticker that will stay on this bag.', style: TextStyle(fontSize: 13)),
+                const SizedBox(height: 10),
+                GoCard(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          labelCode == null ? 'No sticker scanned' : labelCode!,
+                          style: GoogleFonts.manrope(
+                            fontWeight: FontWeight.w800,
+                            color: labelCode == null ? GoLyt.muted : GoLyt.navy,
+                          ),
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: open && !busy ? () => guard(context, _scanLabel) : null,
+                        child: Text(labelCode == null ? 'Scan' : 'Rescan'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
                 const SectionTitle('Bag'),
                 const Text('Each physical bag gets its own ID, QR code and photos.', style: TextStyle(fontSize: 13)),
                 const SizedBox(height: 10),
@@ -113,7 +153,7 @@ class _IntakeScreenState extends State<IntakeScreen> {
                 const SizedBox(height: 8),
                 GoActionButton(
                   label: busy ? 'Saving…' : 'Register bag',
-                  onPressed: busy || item['status']?.toString() != 'OPEN' ? null : () => guard(context, _save),
+                  onPressed: busy || !open || labelCode == null ? null : () => guard(context, _save),
                 ),
                 const SizedBox(height: 24),
               ],
